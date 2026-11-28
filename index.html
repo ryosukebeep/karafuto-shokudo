@@ -8,9 +8,9 @@
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com;
     img-src 'self' data: blob: https:;
-    frame-src https://www.google.com https://docs.google.com https://challenges.cloudflare.com;
-    connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://region1.google-analytics.com https://*.microcms.io https://*.microcms-assets.io https://challenges.cloudflare.com;
-    form-action 'self' https://docs.google.com;
+    frame-src https://www.google.com https://challenges.cloudflare.com;
+    connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://region1.google-analytics.com https://challenges.cloudflare.com;
+    form-action 'self';
   ">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Google tag (gtag.js) -->
@@ -1634,19 +1634,19 @@
         <input type="hidden" name="_token" id="form-token" value="">
         <div class="form-group">
           <label for="name">お名前</label>
-          <input type="text" id="name" name="entry.2050710173" required>
+          <input type="text" id="name" name="name" maxlength="100" autocomplete="name" required>
         </div>
         <div class="form-group">
           <label for="email">メールアドレス</label>
-          <input type="email" id="email" name="entry.1725009351" required>
+          <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required>
         </div>
         <div class="form-group">
           <label for="tel">お電話番号<span class="optional">（任意）</span></label>
-          <input type="tel" id="tel" name="entry.68019424">
+          <input type="tel" id="tel" name="tel" maxlength="30" autocomplete="tel">
         </div>
         <div class="form-group">
           <label for="message">お問い合わせ内容</label>
-          <textarea id="message" name="entry.1523612294" rows="6" required></textarea>
+          <textarea id="message" name="message" rows="6" maxlength="5000" required></textarea>
         </div>
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAD9JckDLwia2P-uc" style="margin:1rem 0;"></div>
         <button type="submit" class="form-submit" id="form-submit-btn" disabled><span>送信する</span></button>
@@ -1827,10 +1827,8 @@
     navMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
 
     // ── microCMS お知らせ取得 ──
+    // APIキーはブラウザに置かず、サーバー側（functions/api/news.js）で中継する
     (function() {
-      // TODO: microCMSのサービスドメインとAPIキーを設定してください
-      var MICROCMS_SERVICE = 's3w6otihry';
-      var MICROCMS_API_KEY = 'y8NIfRpU7Nq3hbJgQUEmgzxUUEfMcAZTZLpf';
 
       var newsLoading = document.getElementById('news-loading');
       var newsCards = document.getElementById('news-cards');
@@ -1900,18 +1898,7 @@
         newsCards.style.display = '';
       }
 
-      // APIキー未設定時はプレースホルダーを表示
-      if (MICROCMS_API_KEY === 'YOUR_API_KEY') {
-        newsCards.innerHTML = '<div class="news-empty">microCMS連携準備中です。<br>最新情報は <a href="https://x.com/karafuto_" target="_blank" rel="noopener noreferrer" style="color:var(--color-gold);">X (@karafuto_)</a> をご覧ください。</div>';
-        newsLoading.style.display = 'none';
-        newsCards.style.display = '';
-        return;
-      }
-
-      var url = 'https://' + MICROCMS_SERVICE + '.microcms.io/api/v1/news?limit=5&orders=-date';
-      fetch(url, {
-        headers: { 'X-MICROCMS-API-KEY': MICROCMS_API_KEY }
-      })
+      fetch('/api/news', { headers: { 'Accept': 'application/json' } })
       .then(function(res) {
         if (!res.ok) throw new Error('API error: ' + res.status);
         return res.json();
